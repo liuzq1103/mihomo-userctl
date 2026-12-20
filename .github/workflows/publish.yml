@@ -69,7 +69,7 @@ jobs:
           "$RUNNER_TEMP/validator/bin/python" scripts/release/publish_release.py --run-id "$RUN_ID" --artifacts dist/publication/ci --output dist/publication "${args[@]}"
       - name: Preserve publication evidence
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: publication-verification-${{ inputs.run_id }}
           path: |

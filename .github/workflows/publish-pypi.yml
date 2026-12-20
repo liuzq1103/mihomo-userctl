@@ -59,12 +59,12 @@ jobs:
           args=()
           if [ "$PUBLISH" = true ]; then args+=(--publishing); fi
           "$RUNNER_TEMP/pypi-validator/bin/python" scripts/release/prepare_pypi.py --download dist/pypi-ci --output dist/pypi --commit "$EXPECTED_COMMIT" "${args[@]}"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: verified-python-distributions
           path: dist/pypi/python/*
           if-no-files-found: error
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: pypi-verification
           path: dist/pypi/pypi-verification.json
