@@ -1,5 +1,6 @@
 """Private node and routing-policy staging; preserve host runtime settings."""
 import hashlib
+import base64
 import http.client
 import json
 import os
@@ -10,7 +11,7 @@ import ssl
 import sys
 import time
 from pathlib import PurePosixPath
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs, unquote
 
 try:
     from .controller_types import ControlError, LIMIT, label
@@ -115,7 +116,13 @@ def download(url, cancelled=None):
                                                  timeout=15, context=ssl.create_default_context())
         try:
             connection.request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""),
-                               headers={"Accept": "application/yaml, text/yaml, text/plain"})
+                               # A number of subscription services negotiate the
+                               # representation from the client identity.  Clash
+                               # is the format this importer can validate, and
+                               # this also keeps ordinary Base64 endpoints from
+                               # silently returning a different payload.
+                               headers={"Accept": "application/yaml, text/yaml, text/plain",
+                                        "User-Agent": "Clash"})
             response = connection.getresponse()
             if response.status != 200 or response.getheader("Content-Encoding", "identity") != "identity":
                 raise ControlError("subscription-download-rejected", 1)
@@ -141,6 +148,110 @@ def download(url, cancelled=None):
     if not result or len(result) > LIMIT:
         raise ControlError("subscription-size-invalid", 1)
     return result
+
+
+def _decode_base64_subscription(raw):
+    """Turn a common Base64 share-link subscription into Clash node YAML.
+
+    The conversion is deliberately narrow.  We only accept a payload whose
+    decoded lines are recognised share-link schemes, so arbitrary text is
+    still rejected by the normal strict YAML parser.
+    """
+    try:
+        text = raw.decode("utf-8").strip()
+    except UnicodeDecodeError:
+        return raw
+    compact = "".join(text.split())
+    if not compact or len(compact) < 16 or not re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
+        return raw
+    try:
+        decoded = base64.urlsafe_b64decode(compact + "=" * (-len(compact) % 4)).decode("utf-8")
+    except (ValueError, UnicodeError):
+        return raw
+    links = [line.strip() for line in decoded.splitlines() if line.strip()]
+    if not links or not all(line.lower().startswith(("vless://", "vmess://", "trojan://", "ss://")) for line in links):
+        return raw
+    nodes = []
+    for link in links:
+        try:
+            node = _share_link_to_proxy(link)
+        except (ValueError, UnicodeError, KeyError):
+            return raw
+        if node is None:
+            return raw
+        nodes.append(node)
+    if not nodes:
+        return raw
+    try:
+        import yaml
+        return yaml.safe_dump({"proxies": nodes}, allow_unicode=True, sort_keys=False).encode("utf-8")
+    except ImportError:
+        return raw
+
+
+def _share_link_to_proxy(link):
+    """Parse VLESS, VMess, Trojan and Shadowsocks links into Mihomo nodes."""
+    from urllib.parse import unquote, urlsplit
+    parsed = urlsplit(link)
+    scheme = parsed.scheme.lower()
+    name = unquote(parsed.fragment) or parsed.hostname or scheme
+    if scheme == "vmess":
+        payload = parsed.netloc + parsed.path
+        data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode("utf-8"))
+        node = {"name": data.get("ps") or name, "type": "vmess", "server": data["add"],
+                "port": int(data["port"]), "uuid": data["id"], "alterId": int(data.get("aid", 0)),
+                "cipher": data.get("scy", "auto"), "udp": True}
+        if str(data.get("tls", "")).lower() in ("tls", "1", "true"):
+            node["tls"] = True
+            if data.get("sni"): node["servername"] = data["sni"]
+        if data.get("net") == "ws":
+            node["network"] = "ws"
+            node["ws-opts"] = {"path": data.get("path", "/"), "headers": {"Host": data.get("host", "")}}
+        return node
+    if not parsed.hostname or not parsed.port:
+        return None
+    query = parse_qs(parsed.query, keep_blank_values=True)
+    first = lambda key, default=None: query.get(key, [default])[0]
+    if scheme == "vless":
+        if not parsed.username: return None
+        node = {"name": name, "type": "vless", "server": parsed.hostname,
+                "port": parsed.port, "uuid": unquote(parsed.username), "udp": True}
+        security = (first("security", "") or "").lower()
+        if security in ("tls", "reality"):
+            node["tls"] = True
+            node["servername"] = first("sni") or first("serverName") or parsed.hostname
+        if first("flow"): node["flow"] = first("flow")
+        network = (first("type", "tcp") or "tcp").lower()
+        if network in ("ws", "grpc"):
+            node["network"] = network
+            if network == "ws":
+                headers = {"Host": first("host")} if first("host") else {}
+                node["ws-opts"] = {"path": first("path", "/"), "headers": headers}
+            else:
+                node["grpc-opts"] = {"grpc-service-name": first("serviceName", "")}
+        if security == "reality":
+            opts = {}
+            if first("pbk"): opts["public-key"] = first("pbk")
+            if first("sid"): opts["short-id"] = first("sid")
+            if opts: node["reality-opts"] = opts
+        if first("fp"): node["client-fingerprint"] = first("fp")
+        return node
+    if scheme == "trojan":
+        node = {"name": name, "type": "trojan", "server": parsed.hostname,
+                "port": parsed.port, "password": unquote(parsed.username or ""), "udp": True}
+        node["tls"] = True
+        if first("sni"): node["sni"] = first("sni")
+        network = (first("type", "tcp") or "tcp").lower()
+        if network == "ws": node["network"] = "ws"; node["ws-opts"] = {"path": first("path", "/")}
+        return node
+    if scheme == "ss":
+        user = unquote(parsed.username or "")
+        if not user: return None
+        if ":" not in user: user = base64.urlsafe_b64decode(user + "=" * (-len(user) % 4)).decode()
+        method, password = user.split(":", 1)
+        return {"name": name, "type": "ss", "server": parsed.hostname, "port": parsed.port,
+                "cipher": method, "password": password, "udp": True}
+    return None
 
 
 class Subscriptions:
@@ -244,11 +355,23 @@ class Subscriptions:
                     raise ControlError("subscription-url-invalid", 1) from None
         if not raw or len(raw) > LIMIT:
             raise ControlError("subscription-size-invalid", 1)
+        # Some services return a Base64 list of share links even when the
+        # caller requested a Clash subscription.  Normalize that representation
+        # before strict YAML parsing so the same preview/apply safety checks
+        # remain in force.
+        raw = _decode_base64_subscription(raw)
+        if not raw or len(raw) > LIMIT:
+            raise ControlError("subscription-size-invalid", 1)
         self.directory()
         identifier = secrets.token_hex(16)
         with files.locked(self.data_home):
             try:
-                _, incoming, _ = parse_config(raw)
+                try:
+                    _, incoming, _ = parse_config(raw)
+                except ControlError as error:
+                    if error.code == "config-must-be-mapping":
+                        raise ControlError("subscription-format-unsupported", 1) from None
+                    raise
                 for key in incoming:
                     label(key)
                 if policy == "auto":
@@ -376,3 +499,4 @@ class Subscriptions:
                 error.safe_detail='phase={phase}; config={config}; runtime={runtime}; activation={activation}'.format(**state)
                 raise error from None
             return {"id": identifier, "sha256": expected_hash, **result}
+

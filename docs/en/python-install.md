@@ -1,6 +1,6 @@
 # Standard Python installation
 
-These instructions target version 1.5.1. Index commands require the corresponding PyPI publication; release wheels and local source remain available independently.
+These instructions target version 1.5.2. Index commands require the corresponding PyPI publication; release wheels and local source remain available independently.
 
 ```bash
 uv tool install mihomo-userctl
@@ -45,3 +45,4 @@ Run pip in the same interpreter/environment used for installation. Remove legacy
 Offline wheelhouse installation requires all compatible dependency wheels. Installing an sdist offline additionally requires trusted build dependencies. No package post-install hook initializes a manager or downloads a core.
 
 [Setup](setup.md) · [Complete offline installation](offline-install.md) · [CLI](reference/cli.md)
+

@@ -4,8 +4,8 @@
 
 [English](README.en.md) · [安装与升级](INSTALL.md) · [双语文档](docs/README.md)
 
-<!-- stable-version: 1.5.1 -->
-本源码版本：**1.5.1**。完整安装包由 GitHub Releases 提供。下列公共索引命令需要 PyPI 项目正式发布；该通道启用前，可安装发行页的 wheel 或本地源码。
+<!-- stable-version: 1.5.2 -->
+本源码版本：**1.5.2**。完整安装包由 GitHub Releases 提供。下列公共索引命令需要 PyPI 项目正式发布；该通道启用前，可安装发行页的 wheel 或本地源码。
 
 ## 两种安装方式
 
@@ -73,3 +73,4 @@ uv/pipx/pip 安装由原工具升级、卸载；内置 `update` 不接管外部 
 可参考 [mihomo-ctrl](https://github.com/wonder-missing/mihomo-ctrl) 的 Agent CLI 工作流，或 [mihoro](https://github.com/spencerwooo/mihoro) 的 Linux 用户实例管理。本项目重点是多人服务器隔离、通用 CLI/integration、配置事务和完整离线交付；这些推荐不表示依赖或隶属关系。
 
 管理器采用 [MIT](LICENSE)。完整包包含按各自许可分发的 Python、依赖和 Mihomo（GPL-3.0）；组件许可及核心源码链接见包内 `licenses.json`、`core/LICENSE` 和 `core/SOURCE.txt`。[CHANGELOG](CHANGELOG.md) · [仓库架构](docs/architecture-v1.md)
+

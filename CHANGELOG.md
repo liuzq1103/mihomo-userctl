@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.2] - 2026-12-20
+
+- Negotiate Clash subscription responses with an explicit client identity and normalize Base64 VLESS, VMess, Trojan and Shadowsocks share-link lists into safe node-only imports.
+- Show actionable subscription-format errors in the TUI and document the supported URL formats.
+- Remove ignored temporary build/test artifacts from the checkout and keep test caches ignored.
+
 ## [1.5.1] - 2026-11-01
 
 - Update the fixed Linux amd64-compatible bundle and acceptance core to Mihomo v1.19.33 using the official asset digest; retain the reviewed v1.19.32 digest for explicit installs. Existing user cores are not upgraded automatically.
@@ -921,3 +927,4 @@ skipped mandatory suite, or mismatched asset digests.
 - Idempotent installer, precise managed-loader updates, and conservative uninstaller.
 - Bash completion, automated tests, secret scan, and bilingual documentation.
 - CI coverage for bilingual topic completeness and relative Markdown links.
+

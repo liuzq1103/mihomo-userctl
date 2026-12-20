@@ -2,6 +2,7 @@
 *.backup.*
 .shellcheckrc.local
 __pycache__/
+.pytest_cache/
 *.pyc
 dist/
 build/
@@ -9,3 +10,4 @@ build/
 .tmp-v1*
 *.baiduyun.uploading.cfg
 .tmp-*
+

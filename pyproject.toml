@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mihomo-userctl"
-version = "1.5.1"
+version = "1.5.2"
 description = "Agent-first user-level Mihomo manager for shared Linux servers"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -52,3 +52,4 @@ select = ["E9", "F63", "F7", "F82"]
 pythonVersion = "3.10"
 typeCheckingMode = "basic"
 include = ["mihomoctl/errors.py", "mihomoctl/envelope.py", "mihomoctl/release_identity.py"]
+

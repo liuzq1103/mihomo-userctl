@@ -1,6 +1,6 @@
 # 标准 Python 安装
 
-本文面向 1.5.1。公共索引命令需要对应的 PyPI 发布；发行页 wheel 和本地源码是独立的安装路径。
+本文面向 1.5.2。公共索引命令需要对应的 PyPI 发布；发行页 wheel 和本地源码是独立的安装路径。
 
 ```bash
 uv tool install mihomo-userctl
@@ -45,3 +45,4 @@ pip 必须使用原安装解释器/环境。旧 distribution `mihomoctl` 与新�
 离线 wheelhouse 必须包含所有匹配的依赖 wheel；离线安装 sdist 还需可信构建依赖。安装包没有自动初始化 manager 或下载核心的后置钩子。
 
 [Setup](setup.md) · [Complete offline installation](offline-install.md) · [CLI](reference/cli.md)
+

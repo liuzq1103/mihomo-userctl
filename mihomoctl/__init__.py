@@ -4,7 +4,7 @@ from pathlib import Path
 import stat
 import sys
 
-__version__ = '1.5.1'
+__version__ = '1.5.2'
 SCHEMA = 'mihomoctl/v1'
 
 
@@ -39,3 +39,4 @@ def _validate_runtime():
 
 
 _validate_runtime()
+

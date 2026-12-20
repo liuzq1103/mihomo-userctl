@@ -15,6 +15,8 @@ TUI_INSTALL_COMMAND = ("bash install.sh --user --python <python> --wheelhouse <w
                        "; Python installs: add [tui] using the original uv/pipx/pip environment")
 
 ERROR_LABELS = {
+    'config-must-be-mapping': '订阅响应不是 Clash YAML 映射；请使用 Clash 订阅地址，或提供 Base64 分享链接',
+    'subscription-format-unsupported': '订阅响应不是 Clash YAML；请使用 Clash 订阅地址，或提供 Base64 编码的 VLESS、VMess、Trojan、Shadowsocks 分享链接',
     'cross-level-selection-refused': '聚合组禁止直接选择叶子；先切子组再切入口。明确授权后才可使用 --allow-cross-level',
     'selection-target-unverified': '目标身份尚未确认；刷新节点与分组后重试',
     'validation-inputs-changed':'校验后核心或依赖资源已变化；请重新预览并保存',
@@ -87,3 +89,4 @@ def number(value):
     if type(value) not in (int, float) or not 0 <= value <= 2 ** 63:
         raise ControlError("controller-response-invalid-number")
     return value
+

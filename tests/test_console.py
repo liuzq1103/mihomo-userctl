@@ -495,6 +495,18 @@ class SubscriptionTests(unittest.TestCase):
                     subscriptions.download(url)
             connect.assert_not_called()
 
+    def test_download_identifies_as_clash_for_format_negotiation(self):
+        response = Mock(status=200)
+        response.getheader.return_value = "identity"
+        response.read1.side_effect = [b"proxies: []\n", b""]
+        connection = Mock()
+        connection.sock = None
+        connection.getresponse.return_value = response
+        with patch.object(subscriptions.http.client, "HTTPSConnection", return_value=connection):
+            self.assertEqual(subscriptions.download("https://example.com/sub"), b"proxies: []\n")
+        headers = connection.request.call_args.kwargs["headers"]
+        self.assertEqual(headers["User-Agent"], "Clash")
+
     def test_post_replace_failure_restores_original_and_retains_private_backup(self):
         plan = self.service.preview(source_file=self.source)
         atomic = transaction.files.atomic_bytes
@@ -544,3 +556,4 @@ class BatchTests(unittest.TestCase):
             result = service.batch_latency([str(n) for n in range(20)], cancelled)
         self.assertEqual(len(started), 8)
         self.assertEqual(sum(row["state"] == "cancelled" for row in result["results"]), 12)
+

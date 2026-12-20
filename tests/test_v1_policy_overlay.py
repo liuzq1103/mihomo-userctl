@@ -1,5 +1,6 @@
 """Real pinned scripts and explicit policy overlays retain host configuration."""
 import hashlib
+import base64
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ from unittest.mock import patch
 import yaml
 from mihomoctl.controller.controller_config import parse_config
 from mihomoctl.controller.controller_policy import policy_candidate
-from mihomoctl.controller.controller_subscriptions import Subscriptions
+from mihomoctl.controller.controller_subscriptions import Subscriptions, _decode_base64_subscription
 from mihomoctl.controller.controller_types import ControlError
 
 
@@ -63,6 +64,20 @@ rules: [MATCH,Proxy]
             with self.subTest(incoming=incoming), self.assertRaises(ControlError):
                 sub.preview(raw=incoming, policy='policy')
         self.assertEqual(self.config.read_bytes(), self.original.encode())
+
+    def test_base64_share_links_normalize_to_mihomo_nodes(self):
+        payload = base64.urlsafe_b64encode(
+            b'vless://11111111-1111-1111-1111-111111111111@example.com:443?security=tls&sni=example.com#demo\n'
+        ).rstrip(b'=')
+        normalized = yaml.safe_load(_decode_base64_subscription(payload))
+        self.assertEqual(normalized['proxies'][0]['type'], 'vless')
+        self.assertEqual(normalized['proxies'][0]['server'], 'example.com')
+        self.assertEqual(normalized['proxies'][0]['port'], 443)
+        self.assertEqual(normalized['proxies'][0]['name'], 'demo')
+
+    def test_non_share_base64_is_left_unchanged(self):
+        payload = base64.urlsafe_b64encode(b'plain text that is not a share link')
+        self.assertEqual(_decode_base64_subscription(payload), payload)
 
     @unittest.skipUnless(shutil.which('node'), 'Node required')
     def test_real_scripts_metadata_stripped_without_weakening_host_boundary(self):
@@ -117,3 +132,4 @@ rules: [MATCH,Proxy]
 
 
 if __name__ == '__main__': unittest.main()
+
