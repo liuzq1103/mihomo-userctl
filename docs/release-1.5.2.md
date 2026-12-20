@@ -1,4 +1,4 @@
-﻿# 1.5.2 release notes / 发布说明
+# 1.5.2 release notes / 发布说明
 
 ## Subscription import
 
