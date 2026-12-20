@@ -927,4 +927,3 @@ skipped mandatory suite, or mismatched asset digests.
 - Idempotent installer, precise managed-loader updates, and conservative uninstaller.
 - Bash completion, automated tests, secret scan, and bilingual documentation.
 - CI coverage for bilingual topic completeness and relative Markdown links.
-

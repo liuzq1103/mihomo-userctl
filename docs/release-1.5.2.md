@@ -1,4 +1,4 @@
-# 1.5.2 release notes / 发布说明
+﻿# 1.5.2 release notes / 发布说明
 
 ## Subscription import
 
@@ -10,4 +10,3 @@
 
 - Subscription inputs advertise Clash YAML and Base64 support.
 - Ignored temporary build, test and release artifacts were removed from the project root. User-owned `outputs/`, `rel-staging/`, `paseo.json` and the quick-start note were retained.
-

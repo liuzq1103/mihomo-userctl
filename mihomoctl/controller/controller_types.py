@@ -89,4 +89,3 @@ def number(value):
     if type(value) not in (int, float) or not 0 <= value <= 2 ** 63:
         raise ControlError("controller-response-invalid-number")
     return value
-

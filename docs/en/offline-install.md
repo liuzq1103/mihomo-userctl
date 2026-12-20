@@ -51,4 +51,3 @@ bash install.sh --user --python /usr/bin/python3 --wheelhouse "$kit_root/wheelho
 ```
 
 The hyphenated source archive is the reviewed install.sh source tree; the underscored archive is the standard Python sdist for pip/build tools. They have separate inventories and are not interchangeable.
-

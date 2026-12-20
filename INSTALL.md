@@ -93,4 +93,3 @@ Ubuntu 的 PEP 668 可能拒绝 `pip --user`，推荐 uv/pipx 或 venv；完整�
 [English Python guide](docs/en/python-install.md) · [中文 Python 安装](docs/zh-CN/python-install.md)
 
 For 1.4.x complete installations, verify the new bundle and run its new installer once. Old release discovery cannot understand renamed assets. This preserves manager/configuration/credentials and active-core identity. Do not reinstall Python tools over an existing complete installation launcher.
-

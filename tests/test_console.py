@@ -556,4 +556,3 @@ class BatchTests(unittest.TestCase):
             result = service.batch_latency([str(n) for n in range(20)], cancelled)
         self.assertEqual(len(started), 8)
         self.assertEqual(sum(row["state"] == "cancelled" for row in result["results"]), 12)
-

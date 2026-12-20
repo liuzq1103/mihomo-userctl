@@ -499,4 +499,3 @@ class Subscriptions:
                 error.safe_detail='phase={phase}; config={config}; runtime={runtime}; activation={activation}'.format(**state)
                 raise error from None
             return {"id": identifier, "sha256": expected_hash, **result}
-

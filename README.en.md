@@ -73,4 +73,3 @@ Successful managed operations retain only current state. Private journals recove
 See [mihomo-ctrl](https://github.com/wonder-missing/mihomo-ctrl) for an Agent CLI workflow and [mihoro](https://github.com/spencerwooo/mihoro) for Linux user-instance management. This project focuses on shared-server isolation, generic CLI/integration, transactions and complete offline delivery; these links imply no dependency or affiliation.
 
 The manager uses [MIT](LICENSE). Complete bundles retain component licenses for Python, dependencies and Mihomo (GPL-3.0), listed in `licenses.json`, `core/LICENSE` and `core/SOURCE.txt`. [CHANGELOG](CHANGELOG.md) · [Architecture](docs/architecture-v1.md)
-

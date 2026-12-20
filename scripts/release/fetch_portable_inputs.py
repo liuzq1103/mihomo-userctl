@@ -73,4 +73,3 @@ if __name__ == '__main__':
         import runpy
         baseline = runpy.run_path(str(Path(__file__).with_name('portable_policy.py')))['BASELINE']
         download(baseline, 'liuzq1103/mihomo-userctl', 'v' + baseline['version'], args.output)
-

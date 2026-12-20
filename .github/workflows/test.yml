@@ -216,11 +216,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           pattern: validation-ubuntu-*
           path: evidence
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           pattern: release-candidate-ubuntu-*
           path: candidates
@@ -243,4 +243,3 @@ jobs:
           name: release-gate
           path: release-gate.json
           if-no-files-found: error
-

@@ -45,4 +45,3 @@ Run pip in the same interpreter/environment used for installation. Remove legacy
 Offline wheelhouse installation requires all compatible dependency wheels. Installing an sdist offline additionally requires trusted build dependencies. No package post-install hook initializes a manager or downloads a core.
 
 [Setup](setup.md) · [Complete offline installation](offline-install.md) · [CLI](reference/cli.md)
-

@@ -46,7 +46,7 @@ jobs:
         with:
           ref: ${{ steps.source.outputs.sha }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
@@ -78,4 +78,3 @@ jobs:
             dist/publication/asset-inventory.json
             dist/publication/release-notes.md
           if-no-files-found: warn
-

@@ -1197,4 +1197,3 @@ def run(service, ascii_only=False, theme="dark", initial_preview=None):
         raise ControlError("tui-requires-interactive-terminal")
     Console(service, ascii_only=ascii_only, theme=theme, initial_preview=initial_preview).run(mouse=True)
     return {"state": "closed", "shell": "unchanged"}
-

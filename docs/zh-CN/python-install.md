@@ -45,4 +45,3 @@ pip 必须使用原安装解释器/环境。旧 distribution `mihomoctl` 与新�
 离线 wheelhouse 必须包含所有匹配的依赖 wheel；离线安装 sdist 还需可信构建依赖。安装包没有自动初始化 manager 或下载核心的后置钩子。
 
 [Setup](setup.md) · [Complete offline installation](offline-install.md) · [CLI](reference/cli.md)
-
