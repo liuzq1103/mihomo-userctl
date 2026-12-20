@@ -42,11 +42,11 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('sha=' + run['head_sha'] + '\n')
           PY
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ steps.source.outputs.sha }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
@@ -69,7 +69,7 @@ jobs:
           "$RUNNER_TEMP/validator/bin/python" scripts/release/publish_release.py --run-id "$RUN_ID" --artifacts dist/publication/ci --output dist/publication "${args[@]}"
       - name: Preserve publication evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: publication-verification-${{ inputs.run_id }}
           path: |
@@ -78,3 +78,4 @@ jobs:
             dist/publication/asset-inventory.json
             dist/publication/release-notes.md
           if-no-files-found: warn
+
