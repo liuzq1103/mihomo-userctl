@@ -20,6 +20,9 @@ def download(pin, repository, tag, directory):
     if destination.is_file() and hashlib.sha256(destination.read_bytes()).hexdigest() == pin['sha256']:
         return destination
     headers = {'User-Agent': 'mihomoctl-pinned-build-inputs'}
+    token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
     request = urllib.request.Request('https://api.github.com/repos/' + repository + '/releases/tags/' + tag,
                                      headers=headers)
     with urllib.request.urlopen(request, timeout=40) as response:

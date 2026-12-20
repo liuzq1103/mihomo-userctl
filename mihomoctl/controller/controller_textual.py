@@ -322,7 +322,7 @@ class Console(App):
         with Horizontal(id="subscription-source"):
             yield Select([("订阅 URL", "url"), ("YAML 文件", "file")], value="url", allow_blank=False, id="source-kind")
             yield Select([("简单节点选择", "simple"), ("订阅完整策略", "provider"), ("仅合并节点", "nodes"), ("仅叠加策略", "policy"), ("自动判断", "auto")], value=self.source_policy, allow_blank=False, id="source-policy")
-            yield Input(placeholder="粘贴 HTTPS 订阅 URL", password=True, id="source-path")
+            yield Input(placeholder="粘贴 HTTPS 订阅 URL（支持 Clash YAML/Base64）", password=True, id="source-path")
         with HorizontalScroll(id="toolbar"):
             yield Button("初始化", id="setup-controller")
             yield Button("启动", id="service-start")
@@ -449,7 +449,8 @@ class Console(App):
                 source = self.query_one("#source-path", Input)
                 source.password = event.value == "url"
                 source.value = ""
-                source.placeholder = "粘贴 HTTPS 订阅 URL" if event.value == "url" else "YAML 文件路径"
+                source.placeholder = ("粘贴 HTTPS 订阅 URL（支持 Clash YAML/Base64）"
+                                      if event.value == "url" else "YAML 文件路径")
                 self.clear_preview("来源已切换，请重新预览导入。")
         elif event.select.id == "source-policy":
             if event.value in ("simple", "auto", "provider", "nodes", "policy") and event.value != self.source_policy:
@@ -900,7 +901,7 @@ class Console(App):
                     body.write(Text(" | ".join(report_lines(operation)[:3])))
                 body.write(Text("服务/诊断可查看详细状态；v 查看上次操作详情。"))
             elif self.page == "subscriptions":
-                body.write(Text("订阅：预览 → 保存并启动；默认简单节点选择，可选择完整策略、节点合并或策略叠加", style="bold"))
+                body.write(Text("订阅：预览 → 保存并启动；支持 Clash YAML/Base64 节点列表，可选择完整策略、节点合并或策略叠加", style="bold"))
                 if self.pending_restart:
                     body.write(Text("已保存，尚未生效：点击重启生效。", style="bold"))
                 if self.preview:
@@ -916,7 +917,7 @@ class Console(App):
                 else:
                     body.write(Text("提供商策略＝订阅自带的节点/分组/规则；仅合并节点＝只替换 proxies；仅叠加策略＝保留节点和 provider。"))
                     body.write(Text("本机端口、控制器、密钥、DNS、TUN 始终保留；文件权限应为 600。"))
-                    body.write(Text("标准输入导入：mihomoctl tui --stdin < 私有订阅.yaml"))
+                    body.write(Text("标准输入导入：mihomoctl tui --stdin < 私有订阅.yaml；URL 返回格式异常时可重试或改用 Clash 订阅地址"))
                     body.write(Text("当前配置：{}｜节点 {}｜分组 {}｜提供商 {}".format(
                         value.get("configuration", "private"), value.get("nodes", 0),
                         value.get("groups", 0), value.get("providers", 0))))

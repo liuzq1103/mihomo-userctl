@@ -40,11 +40,11 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('sha=' + run['head_sha'] + '\n')
           PY
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ steps.source.outputs.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
@@ -59,12 +59,12 @@ jobs:
           args=()
           if [ "$PUBLISH" = true ]; then args+=(--publishing); fi
           "$RUNNER_TEMP/pypi-validator/bin/python" scripts/release/prepare_pypi.py --download dist/pypi-ci --output dist/pypi --commit "$EXPECTED_COMMIT" "${args[@]}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: verified-python-distributions
           path: dist/pypi/python/*
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: pypi-verification
           path: dist/pypi/pypi-verification.json
@@ -81,7 +81,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: verified-python-distributions
           path: dist

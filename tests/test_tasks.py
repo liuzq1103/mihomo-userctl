@@ -147,6 +147,23 @@ rules: ["RULE-SET,Sites,出口", "MATCH,出口"]
         self.assertEqual(plan["removed_groups"], 1)
         self.assertEqual(self.config.read_bytes(), self.original)
 
+    def test_base64_share_link_subscription_is_normalized_to_nodes(self):
+        import base64
+        link = ('vless://11111111-1111-4111-8111-111111111111@example.com:443'
+                '?security=tls&sni=example.com&type=ws&path=%2Fedge#Node%20A')
+        payload = base64.urlsafe_b64encode((link + '\n').encode()).rstrip(b'=').decode()
+        plan = self.sub.preview(raw=payload.encode())
+        self.assertEqual(plan['policy'], 'nodes')
+        self.assertEqual(plan['nodes'], 1)
+        candidate = subscriptions.read_config(self.sub.root / (plan['id'] + '.candidate.yaml'))[1]
+        self.assertEqual(candidate['proxies'][0]['type'], 'vless')
+        self.assertEqual(candidate['proxies'][0]['name'], 'Node A')
+        self.assertEqual(candidate['proxies'][0]['ws-opts']['path'], '/edge')
+
+    def test_plain_non_yaml_subscription_has_actionable_format_error(self):
+        with self.assertRaisesRegex(ControlError, 'subscription-format-unsupported'):
+            self.sub.preview(raw=b'not-a-clash-subscription')
+
     def test_auto_never_downgrades_invalid_provider_policy(self):
         self.write(self.source, 'proxies: []\nproxy-groups: [{name: Entry, type: select, proxies: [Missing]}]\n')
         with self.assertRaisesRegex(ControlError, "reference-missing"):

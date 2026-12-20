@@ -40,7 +40,7 @@ def source_evidence(source=None):
     command = ["git", "-c", "safe.directory=" + str(ROOT), "-C", str(ROOT)]
     try:
         commit = subprocess.check_output([*command, "rev-parse", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
-        dirty = subprocess.run([*command, "diff", "--quiet", "HEAD", "--"],
+        dirty = subprocess.run([*command, "diff", "--quiet", "--ignore-space-at-eol", "HEAD", "--"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
     except (OSError, subprocess.CalledProcessError):
         commit, dirty = None, True
